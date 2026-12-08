@@ -293,6 +293,27 @@
       <!-- 건강체력 SUB 1: 처방전 -->
       <div id="h-rx-panel">
         <div class="theory-box" id="h-theory-box"></div>
+        <!-- 고등학생 50분(실질 40분) 1차시 복합 체력 수업 & 반/한 학기 주기화 설계기 -->
+        <div class="designer-box" style="border-color:rgba(139,92,246,0.45); background:linear-gradient(135deg, rgba(139,92,246,0.08), rgba(236,72,153,0.06));">
+          <div class="designer-head" style="color:#c4b5fd;">
+            <span>🏫 고등학생 50분(실질 40분) 1차시 복합 수업 & 주 3회 학기 로드맵</span>
+            <span style="font-size:11.5px; color:#94a3b8;">출석·정리 10분 제외 실질 40분 배분</span>
+          </div>
+          <div class="form-grid" style="margin-bottom:10px;">
+            <div class="form-group">
+              <label>수업 운영 기간 (주 3회 기준)</label>
+              <select id="h-semester-len" onchange="renderClass50MinPlan()">
+                <option value="24">반 학기 과정 (8주 · 주 3회 · 총 24차시)</option>
+                <option value="48" selected>한 학기 과정 (16주 · 주 3회 · 총 48차시)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>현재 진행 차시 입력 (1 ~ 48차시)</label>
+              <input type="number" id="h-session-num" min="1" max="48" value="1" oninput="renderClass50MinPlan()">
+            </div>
+          </div>
+          <div id="h-class50-output" style="font-size:12.5px; line-height:1.6;"></div>
+        </div>
         <div class="designer-box">
           <div class="designer-head">
             <span>🎛️ 학생 주도형 트레이닝 설계 (추천값 우선 제시 → 탐구·수준에 따라 수정 가능)</span>
@@ -1876,24 +1897,172 @@
     onHealthMethodChange();
   }
 
+  /* ==================== 순수 트레이닝 방법별 종목 데이터베이스 (일반 구기·격투 스포츠 제외) ==================== */
+  const PURE_TRAINING_DB = {
+    warmup: [
+      "동적 스트레칭 (암 서클 · 레그 스윙 · 월드 그레이티스트 스트레치)",
+      "관절 가동성 & 폼롤러 근막 이완 (흉추 회전 · 고관절 오픈)",
+      "저강도 심박 상승 워밍업 (제자리 조깅 · 점핑 잭 · 하이 니즈)"
+    ],
+    cooldown: [
+      "정적 스트레칭 (햄스트링 · 고관절 굴곡근 · 종아리 25초 유지)",
+      "상체·척추 이완 및 복식 호흡 정리 (코브라 · 차일드 포즈)"
+    ],
+    health: {
+      cardio: {
+        interval: ["⭐ [추천] 20m 왕복 페이스 인터벌 러닝", "⭐ [추천] 2분 빠른 러닝 + 1분 파워 워킹", "줄넘기 인터벌 (40초 고강도 + 20초 휴식)", "스텝박스 고속 오르내리기 인터벌"],
+        circuit: ["⭐ [추천] 전신 유산소 서킷 (버피-마운틴클라이머-점핑잭)", "⭐ [추천] 로잉·스텝 복합 순환 트레이닝", "케틀벨 스윙 & 제자리 무릎올리기 서킷"],
+        weight: ["고반복 저중량 전신 근지구력 트레이닝 (덤벨 스쿼트-프레스)", "스텝박스 덤벨 업다운"],
+        plyo: ["로우 임팩트 연속 스킵 점프", "스케이터 점프 유산소 리듬 드릴"],
+        core: ["마운틴 클라이머 & 베어 크롤 지구력", "플랭크 잭 & 플러터 킥"]
+      },
+      strength: {
+        weight: ["⭐ [추천] 고블릿 스쿼트 & 덤벨 런지", "⭐ [추천] 덤벨 숄더 프레스 & 원암 덤벨 로우", "인버티드 로우(철봉/바 활용) & 덤벨 데드리프트", "바벨/덤벨 벤치프레스 & 카프 레이즈"],
+        circuit: ["⭐ [추천] 상·하체 분할 근력 서킷 (푸시업-스쿼트-로우-런지)", "케틀벨 스윙 & 불가리안 스플릿 스쿼트 서킷"],
+        interval: ["타바타 근지구력 (20초 푸시업/스쿼트 + 10초 휴식)", "EMOM 매분 푸시업 & 에어 스쿼트"],
+        plyo: ["점프 스쿼트 & 폭발적 푸시업", "메디신볼 슬램 & 월볼 샷"],
+        core: ["⭐ [추천] 프론트·사이드 플랭크 & 데드버그", "행잉 니 레이즈 & 러시안 트위스트", "할로우 바디 홀드 & 버드독"]
+      },
+      power: {
+        plyo: ["⭐ [추천] 제자리 양발 착지 제어 점프 (스틱 랜딩)", "⭐ [추천] 플라이오메트릭 박스 점프 (30~45cm)", "연속 바운딩 & 제자리멀리뛰기 팔치기", "메디신볼 폭발적 스쿼트 점프"],
+        interval: ["⭐ [추천] 15m·30m 최대 가속 스타트 인터벌 (완전 휴식)", "20m 셔틀 폭발적 턴 스프린트"],
+        weight: ["덤벨 점프 스쿼트 (저중량 고속 출력)", "케틀벨 스윙 (고관절 폭발적 신전)"],
+        circuit: ["파워-코어 복합 서킷 (박스점프-메디신볼슬램-V업)", "콘 연속 점프 & 단거리 대시 순환"],
+        core: ["메디신볼 회전 던지기 (코어 파워)", "V-업 & 폭발적 마운틴 클라이머"]
+      },
+      flex: {
+        core: ["⭐ [추천] 햄스트링·고관절 굴곡근 정적 스트레칭", "⭐ [추천] PNF 수축-이완 스트레칭 (2인 1조)", "흉추 회전 가동성 & 고관절 힙힌지 드릴", "요가 기반 전신 유연성 플로우 (다운독-런지트위스트)"],
+        circuit: ["전신 모빌리티 순환 루틴 (목-어깨-흉추-고관절-발목)", "폼롤러 전신 근막 이완 서킷"],
+        weight: ["인치웜(Inchworm) & 딥 스쿼트 홀드 가동성"],
+        interval: ["동적 가동성 인터벌 (30초 스트레치 + 10초 전환)"],
+        plyo: ["발목·아킬레스건 탄성 가동성 리바운드"]
+      },
+      bmi: {
+        circuit: ["⭐ [추천] 전신 대근육 서킷 (에어스쿼트-푸시업-버피-플랭크)", "⭐ [추천] 로우임팩트 순환 서킷 (스텝업-런지-마운틴클라이머)"],
+        interval: ["⭐ [추천] 파워 워킹 & 조깅 인터벌 (30분)", "줄넘기 & 빠른 걷기 교차 인터벌"],
+        weight: ["전신 복합 다관절 웨이트 (스쿼트-로우-프레스)", "케틀벨 스윙 & 파머스 워크"],
+        plyo: ["스텝박스 리듬 스텝 & 로우 점프"],
+        core: ["전신 코어 순환 (플랭크-버드독-글루트브릿지)"]
+      }
+    },
+    skill: {
+      power: {
+        plyo: ["⭐ [추천] 연속 콘 넘기 & 스틱 랜딩 점프", "⭐ [추천] 박스 점프 & 뎁스 랜딩", "메디신볼 가슴 밀어 던지기", "수직 점프 터치"],
+        interval: ["15m·20m 스타트 가속 스프린트 (2분 완전 휴식)", "언덕/저항 가속 인터벌"],
+        weight: ["케틀벨 스윙 (고관절 폭발력)", "덤벨 스쿼트 점프"],
+        circuit: ["플라이오-파워 순환 (스쿼트점프-메디신볼슬램-스케이터점프)"],
+        core: ["메디신볼 사이드 슬램", "폭발적 니턱 점프"]
+      },
+      agility: {
+        circuit: ["⭐ [추천] T-코스 전진·사이드셔플·백스텝 서킷", "⭐ [추천] 일리노이 지그재그 콘 급감속 드릴", "5-10-5 프로 애질리티 셔틀"],
+        interval: ["10m 왕복 셔틀 인터벌 (방향전환 감속 제어)", "사다리(래더) 인앤아웃 고속 인터벌"],
+        plyo: ["측면 스케이터 점프 & 감속 홀드", "원레그 홉 방향 전환 드릴"],
+        core: ["안티-로테이션 팔로프 프레스 & 사이드 플랭크"],
+        weight: ["코사크 스쿼트 & 측면 런지 (감속 근력)"]
+      },
+      speed: {
+        interval: ["⭐ [추천] 20m·30m 최대 가속 스프린트 (완전 휴식)", "⭐ [추천] 플라잉 20m 최고 속도 유지 질주", "템포 러닝 (80~85% 주법 리듬)"],
+        plyo: ["바운딩 & 하이 니즈 고속 피치 드릴", "발목 탄성 포고 점프"],
+        circuit: ["스프린트 메커닉 서킷 (A-스킵, B-스킵, 가속 대시)"],
+        weight: ["덤벨 런지 & 싱글레그 글루트 브릿지 (후면 사슬)"],
+        core: ["할로우 바디 홀드 & 마운틴 클라이머 스프린트"]
+      },
+      balance: {
+        core: ["⭐ [추천] 황새 서기(까치발) 균형 유지 훈련", "⭐ [추천] 외발 스쿼트 터치 & 코어 버티기", "눈 감고 외발 서기 (고유수용감각)"],
+        circuit: ["밸런스 패드/짐볼 안정화 순환 서킷", "싱글레그 데드리프트 & 런지 홀드"],
+        plyo: ["싱글레그 점프 후 3초 정지 랜딩"],
+        interval: ["외발 균형 인터벌 (30초 유지 + 15초 교대)"],
+        weight: ["파머스 워크 (코어·골반 수평 안정화)"]
+      },
+      coordination: {
+        circuit: ["⭐ [추천] 메트로놈 박자 맞춤 래더 스텝 서킷", "⭐ [추천] 2m 벽 공 양손 교대 던지고 받기"],
+        interval: ["줄넘기 이중뛰기 및 교차 스텝 인터벌", "상체 패스 + 하체 사이드스텝 복합 드릴"],
+        plyo: ["리듬 박스 스텝 & 크로스 점프"],
+        core: ["버드독 & 데드버그 대측 협응 훈련"],
+        weight: ["터키시 겟업 (전신 협응·안정성)"]
+      },
+      reaction: {
+        interval: ["⭐ [추천] 짝 수신호/색깔 콘 반응 방향전환 인터벌", "⭐ [추천] 청각 신호 스타트 10m 왕복 대시"],
+        circuit: ["불규칙 바운드 반응 볼 캐치 서킷", "거울 모드 짝 스텝 따라하기"],
+        plyo: ["시각 신호 반응 수직 점프"],
+        core: ["플랭크 자세 파트너 터치 반응 드릴"],
+        weight: ["신호 반응 케틀벨 데드리프트 풀"]
+      }
+    }
+  };
+
+  function renderClass50MinPlan() {
+    const out = document.getElementById('h-class50-output');
+    if (!out) return;
+    const totalSessions = parseInt(document.getElementById('h-semester-len').value, 10) || 48;
+    const curSession = Math.min(totalSessions, Math.max(1, parseInt(document.getElementById('h-session-num').value, 10) || 1));
+    const ratio = curSession / totalSessions;
+
+    let phaseTitle = "", phaseGuide = "", dayFocus = "";
+    const dayMod = curSession % 3;
+
+    if (ratio <= 0.25) {
+      phaseTitle = "1단계: 기초 적응 및 정확한 동작 습득기 (전체 25% 구간)";
+      phaseGuide = "고중량·고충격을 피하고 맨몸·RIR 3~4 수준에서 바른 자세와 관절 가동성을 확보합니다.";
+    } else if (ratio <= 0.75) {
+      phaseTitle = "2단계: 체력 요소별 집중 향상기 (전체 50% 구간)";
+      phaseGuide = "주 3회 분할 루틴으로 근력·심폐·기능성 자극을 점진적으로 과부하합니다.";
+    } else {
+      phaseTitle = "3단계: 통합 고강도 컨디셔닝 및 측정·평가기 (전체 25% 구간)";
+      phaseGuide = "복합 체력 서킷 수행 및 PAPS 중간·사후 재측정을 통해 향상도를 검증합니다.";
+    }
+
+    if (dayMod === 1) dayFocus = "주 1일차(월/화): 하체·코어 근력 + 중강도 유산소 인터벌";
+    else if (dayMod === 2) dayFocus = "주 2일차(수/목): 상체 근지구력 + 순발력(플라이오메트릭)";
+    else dayFocus = "주 3일차(금): 전신 기능성 서킷 트레이닝 + 심폐 컨디셔닝";
+
+    const wDrill = PURE_TRAINING_DB.warmup[(curSession - 1) % PURE_TRAINING_DB.warmup.length];
+    const m1Drill = PURE_TRAINING_DB.health.strength.weight[(curSession - 1) % PURE_TRAINING_DB.health.strength.weight.length].replace('⭐ [추천] ', '');
+    const m2Drill = PURE_TRAINING_DB.health.cardio.circuit[(curSession - 1) % PURE_TRAINING_DB.health.cardio.circuit.length].replace('⭐ [추천] ', '');
+    const cDrill = PURE_TRAINING_DB.cooldown[(curSession - 1) % PURE_TRAINING_DB.cooldown.length];
+
+    out.innerHTML = `
+      <div style="background:rgba(11,15,25,0.75); border:1px solid var(--card-border); border-radius:8px; padding:10px 12px; margin-bottom:8px;">
+        <div style="color:#fde047; font-weight:800;">📅 [${totalSessions}차시 과정 중 ${curSession}차시] ${phaseTitle}</div>
+        <div style="color:#93c5fd; font-weight:700; margin-top:2px;">• ${dayFocus}</div>
+        <div style="color:var(--text-sub); font-size:12px;">• 운영 지침: ${phaseGuide}</div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;">
+        <div style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.3); border-radius:8px; padding:8px 10px;">
+          <strong style="color:#6ee7b7;">① 도입 · 워밍업 (7분)</strong><br>
+          <span style="font-size:11.5px; color:#cbd5e1;">[유연성·가동성] ${wDrill}</span>
+        </div>
+        <div style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.3); border-radius:8px; padding:8px 10px;">
+          <strong style="color:#93c5fd;">② 본 운동 A (15분)</strong><br>
+          <span style="font-size:11.5px; color:#cbd5e1;">[근력·근지구력] ${m1Drill}</span>
+        </div>
+        <div style="background:rgba(236,72,153,0.08); border:1px solid rgba(236,72,153,0.3); border-radius:8px; padding:8px 10px;">
+          <strong style="color:#f472b6;">③ 본 운동 B (13분)</strong><br>
+          <span style="font-size:11.5px; color:#cbd5e1;">[심폐·컨디셔닝] ${m2Drill}</span>
+        </div>
+        <div style="background:rgba(139,92,246,0.08); border:1px solid rgba(139,92,246,0.3); border-radius:8px; padding:8px 10px;">
+          <strong style="color:#c4b5fd;">④ 정리 · 쿨다운 (5분)</strong><br>
+          <span style="font-size:11.5px; color:#cbd5e1;">[유연성·회복] ${cDrill}</span>
+        </div>
+      </div>
+    `;
+  }
+
   function onHealthMethodChange() {
     const stu = currentHealthStu, d = activeHealthDomain;
     const method = document.getElementById('h-method-sel').value;
     const gInfo = gradeInfoMap[stu.school_grade] || gradeInfoMap.H1;
 
-    const drillsByDomain = {
-      cardio: ["⭐ [추천] 20m 왕복 페이스 인터벌 러닝", "⭐ [추천] 2분 빠른 러닝 + 1분 파워 워킹", "트랙 15~20분 유산소 지속주", "스텝박스 오르내리기 리듬 트레이닝"],
-      strength: gInfo.isYouth
-        ? ["⭐ [추천] 맨몸 스쿼트 & 런지 (자세 제어)", "⭐ [추천] 무릎 대고/정자세 팔굽혀펴기", "탄력 밴드 로우 & 플랭크 코어", "윗몸말아올리기 네거티브(천천히 하강)"]
-        : ["⭐ [추천] 바벨/덤벨 스쿼트 & 데드리프트", "⭐ [추천] 푸시업 & 덤벨 벤치프레스", "케이블 시티드 로우 & 랫풀다운", "행잉 니레이즈 & 윗몸말아올리기"],
-      power: gInfo.isYouth
-        ? ["⭐ [추천] 제자리 양발 착지 제어 점프 (스틱 랜딩)", "⭐ [추천] 낮은 콘 연속 넘기 (발목 탄성)", "메디신볼 오버헤드 던지기", "15m 스타트 가속 스프린트"]
-        : ["⭐ [추천] 플라이오메트릭 박스 점프 (30~45cm)", "⭐ [추천] 연속 바운딩 & 멀리뛰기 팔치기", "메디신볼 폭발적 스쿼트 점프", "30m 최대 가속 스프린트"],
-      flex: ["⭐ [추천] 햄스트링·종아리 정적 스트레칭", "⭐ [추천] 탄력 밴드 PNF 수축-이완 스트레칭", "고관절 힙힌지 & 흉추 가동성 드릴", "코어 안정화 버드독 & 데드버그"],
-      bmi: ["⭐ [추천] 전신 무충격 서킷 (스쿼트-푸시업-마운틴클라이머)", "⭐ [추천] 파워 워킹 & 조깅 인터벌 (30분)", "스텝박스 유산소 순환 트레이닝", "전신 코어·근지구력 서킷"]
-    };
+    let list = (PURE_TRAINING_DB.health[d] && PURE_TRAINING_DB.health[d][method])
+      ? [...PURE_TRAINING_DB.health[d][method]]
+      : ["⭐ [추천] 맨몸 스쿼트 & 런지 복합 드릴"];
+
+    if (gInfo.isYouth) {
+      list = list.map(item => item.replace('바벨/', '탄력밴드·'));
+    }
+
     const dSel = document.getElementById('h-drill-sel');
-    dSel.innerHTML = drillsByDomain[d].map(x => `<option value="${x.replace('⭐ [추천] ','')}">${x}</option>`).join('');
+    dSel.innerHTML = list.map(x => `<option value="${x.replace('⭐ [추천] ','')}">${x}</option>`).join('');
 
     const m1 = document.getElementById('h-stage1-metric');
     const tBadge = document.getElementById('h-track-badge');
@@ -1910,6 +2079,7 @@
       tBadge.textContent = "트랙 4: 유연성·가동성 지표";
       m1.innerHTML = `<option value="stretch">🧘 신장감 단계 및 유지 시간</option>`;
     }
+    renderClass50MinPlan();
     onHealthMetricChange();
   }
 
@@ -2380,15 +2550,13 @@
 
   function onSkillMethodChange() {
     const comp = document.getElementById('s-comp-sel').value;
-    const drills = {
-      power: ["⭐ [추천] 연속 콘 넘기 & 스틱 랜딩 점프", "⭐ [추천] 메디신볼 가슴 밀어 던지기", "계단/스텝박스 연속 도약", "서전트 수직 점프 터치"],
-      agility: ["⭐ [추천] T-코스 전진·사이드셔플·백스텝", "⭐ [추천] 5-10-5 프로 애질리티 셔틀", "지그재그 콘 급감속 방향전환", "사다리(래더) 인앤아웃 고속 스텝"],
-      speed: ["⭐ [추천] 20m·30m 가속 스프린트 (완전 휴식)", "⭐ [추천] 플라잉 20m 최고 속도 유지 질주", "크라우치/스탠딩 스타트 반응 15m 대시", "템포 러닝 (80~85% 자세 리듬)"],
-      balance: ["⭐ [추천] 황새 서기(까치발) 균형 유지 훈련", "⭐ [추천] 외발 스쿼트 터치 & 코어 버티기", "눈 감고 외발 서기 (고유수용감각)", "짐볼/밸런스패드 위 패스 받기"],
-      coordination: ["⭐ [추천] 메트로놈 박자 맞춤 래더 스텝", "⭐ [추천] 2m 벽 공 양손 교대 던지고 받기", "상체 패스 + 하체 사이드스텝 복합 드릴", "줄넘기 이중뛰기 및 교차 리듬"],
-      reaction: ["⭐ [추천] 짝 수신호/색깔 콘 반응 방향전환", "⭐ [추천] 청각 신호 스타트 10m 왕복 대시", "불규칙 바운드 반응 볼 캐치", "거울 모드 짝 스텝 따라하기"]
-    }[comp];
-    document.getElementById('s-drill-sel').innerHTML = drills.map(x => `<option value="${x.replace('⭐ [추천] ','')}">${x}</option>`).join('');
+    const method = document.getElementById('s-method-sel').value;
+
+    const list = (PURE_TRAINING_DB.skill[comp] && PURE_TRAINING_DB.skill[comp][method])
+      ? PURE_TRAINING_DB.skill[comp][method]
+      : ["⭐ [추천] 스포츠 특이적 반응·스텝 복합 드릴"];
+
+    document.getElementById('s-drill-sel').innerHTML = list.map(x => `<option value="${x.replace('⭐ [추천] ','')}">${x}</option>`).join('');
 
     const m1 = document.getElementById('s-stage1-metric');
     const tb = document.getElementById('s-track-badge');
