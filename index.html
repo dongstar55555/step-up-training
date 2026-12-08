@@ -255,7 +255,7 @@
       </div>
       <div class="toolbar-row">
         <div class="search-box">
-          <input type="text" id="health-search" placeholder="🔍 아이디 검색 (관리자는 학번·이름 검색)..." oninput="renderHealthGrid()">
+          <input type="text" id="health-search" placeholder="🔍 아이디 검색 (관리자는 학년·반·번호·이름 검색)..." oninput="renderHealthGrid()">
         </div>
         <div style="font-size:13px; color:var(--text-sub);" id="health-count-label">등록 계정: 0명</div>
       </div>
@@ -425,7 +425,7 @@
       </div>
       <div class="toolbar-row">
         <div class="search-box">
-          <input type="text" id="skill-search" placeholder="🔍 아이디 검색 (관리자는 학번·이름 검색)..." oninput="renderSkillGrid()">
+          <input type="text" id="skill-search" placeholder="🔍 아이디 검색 (관리자는 학년·반·번호·이름 검색)..." oninput="renderSkillGrid()">
         </div>
         <div style="font-size:13px; color:var(--text-sub);" id="skill-count-label">등록 계정: 0명</div>
       </div>
@@ -674,7 +674,7 @@
     <div class="guide-step-card" style="margin-bottom:0;">
       <span class="guide-step-badge" style="background:rgba(16,185,129,0.2); color:#6ee7b7;">평가 및 연구 효과 분석</span>
       <div class="guide-step-title">3. 비식별 연구 통계 추출 및 종료 후 데이터 파기</div>
-      <div class="guide-step-desc">• <strong>[🔬 연구·효과분석 비식별 CSV (P001~)]</strong> 버튼을 누르면 연구 활용에 동의한 학생만 자동 필터링되며, 학번·실명이 제거된 사전·사후 변화량 및 자기주도 설계 횟수 통계가 추출됩니다.<br>• 해당 학년도 수업 및 교육 효과 분석이 종료되면 CSV 백업 후 <strong>[🗑️ 종료 후 일괄 파기]</strong> 버튼을 눌러 개인정보를 영구 삭제하세요.</div>
+      <div class="guide-step-desc">• <strong>[🔬 연구·효과분석 비식별 CSV (P001~)]</strong> 버튼을 누르면 승인된 전체 학생의 학년·반·번호·실명이 제거된 사전·사후 변화량 및 자기주도 설계 횟수 통계가 P001~ 비식별 코드로 추출됩니다.<br>• 해당 학년도 수업 및 교육 효과 분석이 종료되면 CSV 백업 후 <strong>[🗑️ 종료 후 일괄 파기]</strong> 버튼을 눌러 개인정보를 영구 삭제하세요.</div>
     </div>
   </div>
 </div>
@@ -825,8 +825,6 @@
           <label>공개 아이디 (ID) * — 메인 화면 카드 표시 별칭 (실명 비공개)</label>
           <input type="text" id="h-stu-loginid" placeholder="예: step_runner01" required>
         </div>
-        <div class="form-group"><label>학번 * (교사 승인 확인용)</label><input type="text" id="h-stu-num" placeholder="예: 10315" required></div>
-        <div class="form-group"><label>실명 * (교사 승인 확인용)</label><input type="text" id="h-stu-name" placeholder="예: 김민수" required></div>
         <div class="form-group">
           <label>학교급 / 학년 * (연령별 기준 & 안전 모드 자동 적용)</label>
           <select id="h-stu-grade" onchange="updateHealthFormHints(); toggleGuardianBox('h');">
@@ -841,11 +839,16 @@
           </select>
         </div>
         <div class="form-group">
-          <label>성별 * / 반 정보</label>
+          <label>반 * · 번호 * (별개 입력)</label>
           <div style="display:flex; gap:6px;">
-            <select id="h-stu-gender" onchange="autoCalcBodyComp('h')"><option value="M">남학생</option><option value="F">여학생</option></select>
-            <input type="text" id="h-stu-class" placeholder="예: 1학년 3반">
+            <input type="number" id="h-stu-class" min="1" max="30" placeholder="반 (예: 3)" required>
+            <input type="number" id="h-stu-num" min="1" max="60" placeholder="번호 (예: 15)" required>
           </div>
+        </div>
+        <div class="form-group"><label>실명 * (교사 승인 확인용)</label><input type="text" id="h-stu-name" placeholder="예: 김민수" required></div>
+        <div class="form-group">
+          <label>성별 *</label>
+          <select id="h-stu-gender" onchange="autoCalcBodyComp('h')"><option value="M">남학생</option><option value="F">여학생</option></select>
         </div>
         <div class="form-group">
           <label>키 (cm) * · 몸무게 (kg) *</label>
@@ -922,25 +925,21 @@
             </div>
             <div class="consent-scroll">
               <strong>1. 일반 개인정보 수집·이용 안내 (법 제15조)</strong><br>
-              • 수집 항목: 학번, 성명, 학년·반, 성별 / 수집 목적: 체육 수업 운영, 본인 확인 및 수행평가 관리<br>
+              • 수집 항목: 학년, 반, 번호, 성명, 성별 / 수집 목적: 체육 수업 운영, 본인 확인 및 수행평가 관리<br>
               <strong>2. 민감정보(건강·신체 정보) 별도 수집·이용 안내 (법 제23조)</strong><br>
               • 수집 항목: 키, 몸무게, BMI, 체지방률, 심박수, PAPS 측정 기록 및 운동일지 / 수집 목적: 개인 맞춤형 트레이닝 강도 처방 및 체력 향상도 분석<br>
-              <strong>3. 연구 활용 및 교육 효과 분석 안내 (선택 동의)</strong><br>
-              • 수집된 체력 변화 및 자기주도 운동일지 데이터를 개인을 알아볼 수 없는 형태(비식별 코드 P001 등)로 변환하여 <strong>연구 활용 및 교육 효과 분석</strong>에 사용하는 것에 관한 사항입니다. 선택 동의를 거부하셔도 수업 및 시스템 이용에는 아무런 불이익이 없습니다.<br>
+              <strong>3. 교육 효과 분석 및 통계 활용 고지</strong><br>
+              • 수집된 체력 변화 및 자기주도 운동일지 데이터는 개인을 특정할 수 없는 <strong>집단 전체 평균·향상률 통계 형태</strong>로 교육 효과 분석에 활용될 수 있습니다. (추후 비식별 코드 기반의 개별 사례 연구 제출 시에는 대상 학생에게 별도의 서면 동의를 받습니다.)<br>
               <strong>4. 보유·이용 기간 및 동의 거부권</strong><br>
               • 보유 기간: 해당 학년도 수업 및 교육 효과 분석 종료 시까지 보관 후 즉시 영구 파기합니다. 귀하는 동의를 거부할 권리가 있으나, 필수 동의 거부 시 프로그램 가입 및 맞춤형 처방 제공이 제한됩니다.
             </div>
             <label class="consent-check-row">
               <input type="checkbox" id="h-consent-general">
-              <span><strong>[필수 1]</strong> 위 일반 개인정보(학번·성명·학년·성별) 수집·이용에 동의합니다.</span>
+              <span><strong>[필수 1]</strong> 위 일반 개인정보(학년·반·번호·성명·성별) 수집·이용에 동의합니다.</span>
             </label>
             <label class="consent-check-row">
               <input type="checkbox" id="h-consent-sensitive">
               <span><strong>[필수 2]</strong> 위 민감정보(신체·체력·심박수 측정 기록) 수집·이용에 별도 동의합니다.</span>
-            </label>
-            <label class="consent-check-row">
-              <input type="checkbox" id="h-consent-research">
-              <span><strong>[선택]</strong> 개인을 식별할 수 없는 비식별 코드(P001 등) 형태로 변환하여 <strong>연구 활용 및 교육 효과 분석</strong>에 사용하는 것에 동의합니다.</span>
             </label>
             <div class="guardian-box" id="h-guardian-box" style="display:none;">
               <div style="font-size:12px; font-weight:700; color:#fde047; margin-bottom:6px;">👨‍👩‍👧 만 14세 미만 아동 법정대리인(보호자) 동의 확인 (법 제22조의2)</div>
@@ -976,8 +975,6 @@
           <label>공개 아이디 (ID) * — 메인 화면 카드 표시 별칭</label>
           <input type="text" id="s-stu-loginid" placeholder="예: striker_07" required>
         </div>
-        <div class="form-group"><label>학번 * (교사 승인 확인용)</label><input type="text" id="s-stu-num" required></div>
-        <div class="form-group"><label>실명 * (교사 승인 확인용)</label><input type="text" id="s-stu-name" required></div>
         <div class="form-group">
           <label>학교급 / 학년 *</label>
           <select id="s-stu-grade" onchange="toggleGuardianBox('s')">
@@ -988,11 +985,16 @@
           </select>
         </div>
         <div class="form-group">
-          <label>성별 * / 반 정보</label>
+          <label>반 * · 번호 * (별개 입력)</label>
           <div style="display:flex; gap:6px;">
-            <select id="s-stu-gender"><option value="M">남학생</option><option value="F">여학생</option></select>
-            <input type="text" id="s-stu-class" placeholder="예: 1학년 3반">
+            <input type="number" id="s-stu-class" min="1" max="30" placeholder="반 (예: 3)" required>
+            <input type="number" id="s-stu-num" min="1" max="60" placeholder="번호 (예: 15)" required>
           </div>
+        </div>
+        <div class="form-group"><label>실명 * (교사 승인 확인용)</label><input type="text" id="s-stu-name" placeholder="예: 김민수" required></div>
+        <div class="form-group">
+          <label>성별 *</label>
+          <select id="s-stu-gender"><option value="M">남학생</option><option value="F">여학생</option></select>
         </div>
         <div class="form-group">
           <label>체중 (kg) * · 안정시 심박수 (bpm) *</label>
@@ -1038,23 +1040,21 @@
             </div>
             <div class="consent-scroll">
               <strong>1. 일반 개인정보 수집·이용 안내 (법 제15조)</strong><br>
-              • 수집 항목: 학번, 성명, 학년·반, 성별 / 수집 목적: 체육 수업 운영, 본인 확인 및 수행평가 관리<br>
+              • 수집 항목: 학년, 반, 번호, 성명, 성별 / 수집 목적: 체육 수업 운영, 본인 확인 및 수행평가 관리<br>
               <strong>2. 민감정보(건강·신체 정보) 별도 수집·이용 안내 (법 제23조)</strong><br>
               • 수집 항목: 체중, 안정시 심박수, 경기 체력 측정 기록 및 운동일지 / 수집 목적: 종목별 맞춤형 트레이닝 처방 및 수행 능력 변화 추적<br>
-              <strong>3. 연구 활용 및 교육 효과 분석 안내 (선택 동의)</strong><br>
-              • 수집된 체력 변화 및 자기주도 운동일지 데이터를 개인을 알아볼 수 없는 형태(비식별 코드 P001 등)로 변환하여 <strong>연구 활용 및 교육 효과 분석</strong>에 사용하는 것에 관한 사항입니다. 선택 동의를 거부하셔도 수업 및 시스템 이용에는 아무런 불이익이 없습니다.
+              <strong>3. 교육 효과 분석 및 통계 활용 고지</strong><br>
+              • 수집된 체력 변화 및 자기주도 운동일지 데이터는 개인을 특정할 수 없는 <strong>집단 전체 평균·향상률 통계 형태</strong>로 교육 효과 분석에 활용될 수 있습니다. (추후 비식별 코드 기반의 개별 사례 연구 제출 시에는 대상 학생에게 별도의 서면 동의를 받습니다.)<br>
+              <strong>4. 보유·이용 기간 및 동의 거부권</strong><br>
+              • 보유 기간: 해당 학년도 수업 및 교육 효과 분석 종료 시까지 보관 후 즉시 영구 파기합니다. 귀하는 동의를 거부할 권리가 있으나, 필수 동의 거부 시 프로그램 가입 및 맞춤형 처방 제공이 제한됩니다.
             </div>
             <label class="consent-check-row">
               <input type="checkbox" id="s-consent-general">
-              <span><strong>[필수 1]</strong> 위 일반 개인정보(학번·성명·학년·성별) 수집·이용에 동의합니다.</span>
+              <span><strong>[필수 1]</strong> 위 일반 개인정보(학년·반·번호·성명·성별) 수집·이용에 동의합니다.</span>
             </label>
             <label class="consent-check-row">
               <input type="checkbox" id="s-consent-sensitive">
               <span><strong>[필수 2]</strong> 위 민감정보(신체·체력 측정 기록) 수집·이용에 별도 동의합니다.</span>
-            </label>
-            <label class="consent-check-row">
-              <input type="checkbox" id="s-consent-research">
-              <span><strong>[선택]</strong> 개인을 식별할 수 없는 비식별 코드(P001 등) 형태로 변환하여 <strong>연구 활용 및 교육 효과 분석</strong>에 사용하는 것에 동의합니다.</span>
             </label>
             <div class="guardian-box" id="s-guardian-box" style="display:none;">
               <div style="font-size:12px; font-weight:700; color:#fde047; margin-bottom:6px;">👨‍👩‍👧 만 14세 미만 아동 법정대리인(보호자) 동의 확인 (법 제22조의2)</div>
@@ -1255,6 +1255,24 @@
     return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
   }
   function getTodayStr() { return new Date().toISOString().split('T')[0]; }
+  function formatClassAndStudentNum(gradeCode, classNo, stuNo) {
+    const gLbl = (gradeInfoMap[gradeCode] || gradeInfoMap.H1).label;
+    const cClean = String(classNo || '').replace(/\D/g, '');
+    const nClean = String(stuNo || '').replace(/\D/g, '');
+    return {
+      grade_class: cClean ? `${cClean}반` : '',
+      student_number: (cClean && nClean) ? `${gLbl} ${cClean}반 ${nClean}번` : String(stuNo || '').trim()
+    };
+  }
+  function parseClassAndStudentNum(stu) {
+    const raw = `${stu.grade_class || ''} ${stu.student_number || ''}`;
+    const cMatch = raw.match(/(\d+)\s*반/);
+    const nMatch = raw.match(/(\d+)\s*번/);
+    if (cMatch && nMatch) return { classNo: cMatch[1], stuNo: nMatch[1] };
+    const digits = (stu.student_number || '').replace(/\D/g, '');
+    if (digits.length === 5) return { classNo: String(parseInt(digits.slice(1, 3), 10)), stuNo: String(parseInt(digits.slice(3, 5), 10)) };
+    return { classNo: (stu.grade_class || '').replace(/\D/g, ''), stuNo: digits };
+  }
   function round2_5(n) { return Math.max(2.5, Math.round(n / 2.5) * 2.5); }
 
   function calcKarvonenRange(gradeCode, restHr, minPct, maxPct) {
@@ -1306,8 +1324,8 @@
     const t = getTodayStr(), h0 = await sha256("0000");
     if (!localStorage.getItem(L_H)) {
       localStorage.setItem(L_H, JSON.stringify([{
-        id: "h_demo1", login_id: "runner_hs1", student_number: "10315", real_name: "김민수(예시)",
-        grade_class: "1학년 3반", school_grade: "H1", gender: "M", height: 174, weight: 66, rest_hr: 68, pin_hash: h0, is_approved: true,
+        id: "h_demo1", login_id: "runner_hs1", student_number: "고등학교 1학년 3반 15번", real_name: "김민수(예시)",
+        grade_class: "3반", school_grade: "H1", gender: "M", height: 174, weight: 66, rest_hr: 68, pin_hash: h0, is_approved: true,
         consent_data: { generalAgreed: true, sensitiveAgreed: true, researchAgreed: true, agreedAt: t },
         paps_data: {
           cardio: { event: "shuttle", value: 48 },
@@ -1322,8 +1340,8 @@
     }
     if (!localStorage.getItem(L_S)) {
       localStorage.setItem(L_S, JSON.stringify([{
-        id: "s_demo1", login_id: "striker_07", student_number: "10315", real_name: "김민수(예시)",
-        grade_class: "1학년 3반", school_grade: "H1", gender: "M", sport_type: "soccer", custom_ratios: {},
+        id: "s_demo1", login_id: "striker_07", student_number: "고등학교 1학년 3반 15번", real_name: "김민수(예시)",
+        grade_class: "3반", school_grade: "H1", gender: "M", sport_type: "soccer", custom_ratios: {},
         height: 174, weight: 66, rest_hr: 68, pin_hash: h0, is_approved: true,
         consent_data: { generalAgreed: true, sensitiveAgreed: true, researchAgreed: true, agreedAt: t },
         skill_tests: [{ date: t, testType: "illinois", value: 16.4 }, { date: t, testType: "stork", value: 34 }],
@@ -1545,7 +1563,6 @@
           <div class="stu-card-footer"><span>건강체력 계정</span><span style="color:#f472b6; font-weight:700;">비번 입력 후 열람 →</span></div></div>`;
       }
       const days = new Set((s.logs || []).map(l => l.date)).size;
-      const resOk = s.consent_data?.researchAgreed;
       const chips = Object.keys(papsEventMeta).map(d => {
         const item = s.paps_data[d];
         const res = calcHealthGrade(s.school_grade, s.gender, d, item.event, item.value);
@@ -1553,7 +1570,7 @@
       }).join('');
       const badgeHtml = !approved
         ? `<span class="pending-badge">⏳ 승인 대기</span>`
-        : `<span class="level-badge" style="background:${resOk ? 'rgba(16,185,129,0.2)' : 'rgba(148,163,184,0.2)'}; color:${resOk ? '#34d399' : '#94a3b8'};">${resOk ? '연구동의' : '수업전용'}</span>`;
+        : `<span class="level-badge" style="background:rgba(16,185,129,0.2); color:#34d399;">승인완료</span>`;
       const actionBtnsHtml = !approved
         ? `<button class="btn btn-green" style="flex:1; padding:5px; font-size:11.5px;" onclick="approveStudent('health','${s.id}','${s.real_name}')">✅ 가입 승인</button>
            <button class="btn btn-rose" style="padding:5px 8px; font-size:11.5px;" onclick="deleteHealthStudent('${s.id}','${s.real_name}')">❌ 반려</button>`
@@ -1577,7 +1594,7 @@
     document.getElementById('h-join-group').style.display = isAdmin ? 'none' : 'block'; document.getElementById('h-join-code').required = !isAdmin; document.getElementById('h-join-code').value = '';
     document.getElementById('h-pin-group').style.display = 'block'; document.getElementById('h-stu-pin').required = true; document.getElementById('h-stu-pin').value = '';
     document.getElementById('h-consent-section').style.display = 'block';
-    ['h-consent-general','h-consent-sensitive','h-consent-research','h-consent-guardian'].forEach(id => document.getElementById(id).checked = false);
+    ['h-consent-general','h-consent-sensitive','h-consent-guardian'].forEach(id => document.getElementById(id).checked = false);
     document.getElementById('h-guardian-name').value = '';
     ['num','name','class','height','weight'].forEach(k => document.getElementById(`h-stu-${k}`).value = '');
     ['cardio','flex','strength','power','bmi','bf'].forEach(k => document.getElementById(`h-val-${k}`).value = '');
@@ -1596,11 +1613,12 @@
     document.getElementById('h-pin-group').style.display = 'none'; document.getElementById('h-stu-pin').required = false;
     document.getElementById('h-consent-section').style.display = 'none';
 
-    document.getElementById('h-stu-num').value = s.student_number;
-    document.getElementById('h-stu-name').value = s.real_name;
+    const parsed = parseClassAndStudentNum(s);
     document.getElementById('h-stu-grade').value = s.school_grade;
+    document.getElementById('h-stu-class').value = parsed.classNo;
+    document.getElementById('h-stu-num').value = parsed.stuNo;
+    document.getElementById('h-stu-name').value = s.real_name;
     document.getElementById('h-stu-gender').value = s.gender;
-    document.getElementById('h-stu-class').value = s.grade_class || '';
     document.getElementById('h-stu-height').value = s.height;
     document.getElementById('h-stu-weight').value = s.weight;
     document.getElementById('h-stu-resthr').value = s.rest_hr;
@@ -1618,11 +1636,12 @@
   async function saveHealthStudentForm(e) {
     e.preventDefault();
     const editId = document.getElementById('h-edit-id').value;
-    const student_number = document.getElementById('h-stu-num').value.trim();
-    const real_name = document.getElementById('h-stu-name').value.trim();
     const school_grade = document.getElementById('h-stu-grade').value;
+    const classNo = document.getElementById('h-stu-class').value.trim();
+    const stuNo = document.getElementById('h-stu-num').value.trim();
+    const { grade_class, student_number } = formatClassAndStudentNum(school_grade, classNo, stuNo);
+    const real_name = document.getElementById('h-stu-name').value.trim();
     const gender = document.getElementById('h-stu-gender').value;
-    const grade_class = document.getElementById('h-stu-class').value.trim();
     const height = parseFloat(document.getElementById('h-stu-height').value);
     const weight = parseFloat(document.getElementById('h-stu-weight').value);
     const rest_hr = parseInt(document.getElementById('h-stu-resthr').value) || 70;
@@ -1642,12 +1661,21 @@
     } else {
       const genOk = document.getElementById('h-consent-general').checked;
       const senOk = document.getElementById('h-consent-sensitive').checked;
-      const resOk = document.getElementById('h-consent-research').checked;
       if (!genOk || !senOk) { alert('⚠️ [필수 1] 일반 개인정보 수집·이용 및 [필수 2] 민감정보 별도 동의에 모두 체크해 주세요.'); return; }
       const isUnder14 = (gradeInfoMap[school_grade] || gradeInfoMap.H1).under14;
       const gChecked = document.getElementById('h-consent-guardian').checked;
       const gName = document.getElementById('h-guardian-name').value.trim();
       if (isUnder14 && (!gChecked || !gName)) { alert('⚠️ 만 14세 미만(초5~중2) 학생은 법정대리인(보호자) 사전 동의 확인 체크와 보호자 성함 입력이 필수입니다.'); return; }
+
+      const isDup = healthList.some(s =>
+        s.school_grade === school_grade &&
+        s.student_number === student_number &&
+        s.real_name === real_name
+      );
+      if (isDup) {
+        alert(`⚠️ [${student_number} ${real_name}] 학생은 이미 등록되어 있습니다.\n비밀번호를 잊으셨다면 선생님께 초기화를 요청하세요.`);
+        return;
+      }
 
       const login_id = document.getElementById('h-stu-loginid').value.trim();
       const pin = document.getElementById('h-stu-pin').value.trim();
@@ -1655,7 +1683,7 @@
       if (!/^\d{4}$/.test(pin)) { alert('비밀번호는 숫자 4자리로 입력하세요.'); return; }
       const pin_hash = await sha256(pin);
       const t = getTodayStr();
-      const consent_data = { generalAgreed: genOk, sensitiveAgreed: senOk, researchAgreed: resOk, guardianConfirmed: isUnder14 ? gChecked : null, guardianName: isUnder14 ? gName : '', agreedAt: new Date().toISOString() };
+      const consent_data = { generalAgreed: genOk, sensitiveAgreed: senOk, researchAgreed: true, guardianConfirmed: isUnder14 ? gChecked : null, guardianName: isUnder14 ? gName : '', agreedAt: new Date().toISOString() };
       const records = Object.keys(paps_data).map(d => ({ date: t, domain: d, event: paps_data[d].event, value: paps_data[d].value }));
       const payload = { id: 'h_' + Date.now(), login_id, student_number, real_name, grade_class, school_grade, gender, height, weight, rest_hr, pin_hash, paps_data, consent_data, note: '', records, logs: [], is_approved: isAdmin };
       let approvedNow = isAdmin;
@@ -2077,10 +2105,9 @@
           <div class="stu-card-footer"><span>운동체력 계정</span><span style="color:#60a5fa; font-weight:700;">비번 입력 후 열람 →</span></div></div>`;
       }
       const days = new Set((s.logs || []).map(l => l.date)).size;
-      const resOk = s.consent_data?.researchAgreed;
       const badgeHtml = !approved
         ? `<span class="pending-badge">⏳ 승인 대기</span>`
-        : `<span class="level-badge" style="background:${resOk ? 'rgba(16,185,129,0.2)' : 'rgba(148,163,184,0.2)'}; color:${resOk ? '#34d399' : '#94a3b8'};">${resOk ? '연구동의' : '수업전용'}</span>`;
+        : `<span class="level-badge" style="background:rgba(16,185,129,0.2); color:#34d399;">승인완료</span>`;
       const actionBtnsHtml = !approved
         ? `<button class="btn btn-green" style="flex:1; padding:5px; font-size:11.5px;" onclick="approveStudent('skill','${s.id}','${s.real_name}')">✅ 가입 승인</button>
            <button class="btn btn-rose" style="padding:5px 8px; font-size:11.5px;" onclick="deleteSkillStudent('${s.id}','${s.real_name}')">❌ 반려</button>`
@@ -2107,7 +2134,7 @@
     document.getElementById('s-join-group').style.display = isAdmin ? 'none' : 'block'; document.getElementById('s-join-code').required = !isAdmin; document.getElementById('s-join-code').value = '';
     document.getElementById('s-pin-group').style.display = 'block'; document.getElementById('s-stu-pin').required = true; document.getElementById('s-stu-pin').value = '';
     document.getElementById('s-consent-section').style.display = 'block';
-    ['s-consent-general','s-consent-sensitive','s-consent-research','s-consent-guardian'].forEach(id => document.getElementById(id).checked = false);
+    ['s-consent-general','s-consent-sensitive','s-consent-guardian'].forEach(id => document.getElementById(id).checked = false);
     document.getElementById('s-guardian-name').value = '';
     ['num','name','class'].forEach(k => document.getElementById(`s-stu-${k}`).value = '');
     toggleCustomRatioInputs(); toggleGuardianBox('s');
@@ -2125,11 +2152,12 @@
     document.getElementById('s-pin-group').style.display = 'none'; document.getElementById('s-stu-pin').required = false;
     document.getElementById('s-consent-section').style.display = 'none';
 
-    document.getElementById('s-stu-num').value = s.student_number;
-    document.getElementById('s-stu-name').value = s.real_name;
+    const parsed = parseClassAndStudentNum(s);
     document.getElementById('s-stu-grade').value = s.school_grade;
+    document.getElementById('s-stu-class').value = parsed.classNo;
+    document.getElementById('s-stu-num').value = parsed.stuNo;
+    document.getElementById('s-stu-name').value = s.real_name;
     document.getElementById('s-stu-gender').value = s.gender;
-    document.getElementById('s-stu-class').value = s.grade_class || '';
     document.getElementById('s-stu-weight').value = s.weight;
     document.getElementById('s-stu-resthr').value = s.rest_hr;
     document.getElementById('s-stu-sport').value = s.sport_type;
@@ -2140,11 +2168,12 @@
   async function saveSkillStudentForm(e) {
     e.preventDefault();
     const editId = document.getElementById('s-edit-id').value;
-    const student_number = document.getElementById('s-stu-num').value.trim();
-    const real_name = document.getElementById('s-stu-name').value.trim();
     const school_grade = document.getElementById('s-stu-grade').value;
+    const classNo = document.getElementById('s-stu-class').value.trim();
+    const stuNo = document.getElementById('s-stu-num').value.trim();
+    const { grade_class, student_number } = formatClassAndStudentNum(school_grade, classNo, stuNo);
+    const real_name = document.getElementById('s-stu-name').value.trim();
     const gender = document.getElementById('s-stu-gender').value;
-    const grade_class = document.getElementById('s-stu-class').value.trim();
     const weight = parseFloat(document.getElementById('s-stu-weight').value) || 65;
     const rest_hr = parseInt(document.getElementById('s-stu-resthr').value) || 70;
     const sport_type = document.getElementById('s-stu-sport').value;
@@ -2165,19 +2194,28 @@
     } else {
       const genOk = document.getElementById('s-consent-general').checked;
       const senOk = document.getElementById('s-consent-sensitive').checked;
-      const resOk = document.getElementById('s-consent-research').checked;
       if (!genOk || !senOk) { alert('⚠️ [필수 1] 일반 개인정보 수집·이용 및 [필수 2] 민감정보 별도 동의에 모두 체크해 주세요.'); return; }
       const isUnder14 = (gradeInfoMap[school_grade] || gradeInfoMap.H1).under14;
       const gChecked = document.getElementById('s-consent-guardian').checked;
       const gName = document.getElementById('s-guardian-name').value.trim();
       if (isUnder14 && (!gChecked || !gName)) { alert('⚠️ 만 14세 미만(초5~중2) 학생은 법정대리인(보호자) 사전 동의 확인 체크와 보호자 성함 입력이 필수입니다.'); return; }
 
+      const isDup = skillList.some(s =>
+        s.school_grade === school_grade &&
+        s.student_number === student_number &&
+        s.real_name === real_name
+      );
+      if (isDup) {
+        alert(`⚠️ [${student_number} ${real_name}] 학생은 이미 등록되어 있습니다.\n비밀번호를 잊으셨다면 선생님께 초기화를 요청하세요.`);
+        return;
+      }
+
       const login_id = document.getElementById('s-stu-loginid').value.trim();
       const pin = document.getElementById('s-stu-pin').value.trim();
       const joinCode = document.getElementById('s-join-code').value.trim();
       if (!/^\d{4}$/.test(pin)) { alert('비밀번호는 숫자 4자리로 입력하세요.'); return; }
       const pin_hash = await sha256(pin);
-      const consent_data = { generalAgreed: genOk, sensitiveAgreed: senOk, researchAgreed: resOk, guardianConfirmed: isUnder14 ? gChecked : null, guardianName: isUnder14 ? gName : '', agreedAt: new Date().toISOString() };
+      const consent_data = { generalAgreed: genOk, sensitiveAgreed: senOk, researchAgreed: true, guardianConfirmed: isUnder14 ? gChecked : null, guardianName: isUnder14 ? gName : '', agreedAt: new Date().toISOString() };
       const payload = { id: 's_' + Date.now(), login_id, student_number, real_name, grade_class, school_grade, gender, sport_type, custom_ratios, height: 170, weight, rest_hr, pin_hash, skill_tests: [], consent_data, note: '', logs: [], is_approved: isAdmin };
       let approvedNow = isAdmin;
       if (isCloud) {
@@ -2704,8 +2742,8 @@
     if (!isAdmin) return;
     let csv = "\uFEFF";
     if (currentTopMode === 'health') {
-      const agreed = healthList.filter(s => s.is_approved !== false && s.consent_data?.researchAgreed === true);
-      if (!agreed.length) { alert('연구 활용 및 교육 효과 분석에 동의한 승인 학생 데이터가 없습니다.'); return; }
+      const agreed = healthList.filter(s => s.is_approved !== false);
+      if (!agreed.length) { alert('승인된 학생 데이터가 없습니다.'); return; }
       csv += "참여자코드,학교급,성별,누적운동일수,총훈련건수,자기주도설계수정횟수,심폐_사전,심폐_사후,심폐_변화량,유연성_사전,유연성_사후,유연성_변화량,근지구력_사전,근지구력_사후,근지구력_변화량,순발력_사전,순발력_사후,순발력_변화량,BMI_사전,BMI_사후\n";
       agreed.forEach((s, idx) => {
         const pCode = `P${String(idx + 1).padStart(3, '0')}`;
@@ -2724,8 +2762,8 @@
         csv += `"${pCode}","${(gradeInfoMap[s.school_grade]||gradeInfoMap.H1).label}","${s.gender}",${days},${(s.logs||[]).length},${selfDesignCnt},${getPrePost('cardio')},${getPrePost('flex')},${getPrePost('strength')},${getPrePost('power')},${bPre},${bPost}\n`;
       });
     } else {
-      const agreed = skillList.filter(s => s.is_approved !== false && s.consent_data?.researchAgreed === true);
-      if (!agreed.length) { alert('연구 활용 및 교육 효과 분석에 동의한 승인 학생 데이터가 없습니다.'); return; }
+      const agreed = skillList.filter(s => s.is_approved !== false);
+      if (!agreed.length) { alert('승인된 학생 데이터가 없습니다.'); return; }
       csv += "참여자코드,학교급,성별,선택스포츠,누적운동일수,총훈련건수,자기주도설계수정횟수,대표필드테스트,사전기록,사후기록,기록변화량\n";
       agreed.forEach((s, idx) => {
         const pCode = `P${String(idx + 1).padStart(3, '0')}`;
@@ -2754,22 +2792,22 @@
     if (!isAdmin) return;
     let csv = "\uFEFF";
     if (currentTopMode === 'health') {
-      csv += "아이디,학번,이름,승인상태,학년,성별,연구활용동의,신장,체중,BMI,체지방률,누적운동일수,심폐등급,유연성등급,근지구력등급,순발력등급,BMI등급\n";
+      csv += "아이디,학년,반,번호,이름,승인상태,성별,신장,체중,BMI,체지방률,누적운동일수,심폐등급,유연성등급,근지구력등급,순발력등급,BMI등급\n";
       healthList.forEach(s => {
         const days = new Set((s.logs || []).map(l => l.date)).size;
         const g = d => `${calcHealthGrade(s.school_grade, s.gender, d, s.paps_data[d].event, s.paps_data[d].value).grade}등급`;
-        const resOk = s.consent_data?.researchAgreed ? 'Y' : 'N';
         const appStr = s.is_approved === false ? '승인대기' : '승인완료';
-        csv += `"${s.login_id}","${s.student_number}","${s.real_name}","${appStr}","${(gradeInfoMap[s.school_grade]||gradeInfoMap.H1).label}","${s.gender}","${resOk}",${s.height},${s.weight},${s.paps_data.bmi.value},${s.paps_data.bmi.bf},${days},"${g('cardio')}","${g('flex')}","${g('strength')}","${g('power')}","${g('bmi')}"\n`;
+        const parsed = parseClassAndStudentNum(s);
+        csv += `"${s.login_id}","${(gradeInfoMap[s.school_grade]||gradeInfoMap.H1).label}","${parsed.classNo}","${parsed.stuNo}","${s.real_name}","${appStr}","${s.gender}",${s.height},${s.weight},${s.paps_data.bmi.value},${s.paps_data.bmi.bf},${days},"${g('cardio')}","${g('flex')}","${g('strength')}","${g('power')}","${g('bmi')}"\n`;
       });
     } else {
-      csv += "아이디,학번,이름,승인상태,학년,성별,연구활용동의,선택스포츠,누적운동일수,누적훈련건수\n";
+      csv += "아이디,학년,반,번호,이름,승인상태,성별,선택스포츠,누적운동일수,누적훈련건수\n";
       skillList.forEach(s => {
         const days = new Set((s.logs || []).map(l => l.date)).size;
         const spName = s.sport_type === 'custom' ? '나만의종목' : (sportPresets[s.sport_type]?.name || '');
-        const resOk = s.consent_data?.researchAgreed ? 'Y' : 'N';
         const appStr = s.is_approved === false ? '승인대기' : '승인완료';
-        csv += `"${s.login_id}","${s.student_number}","${s.real_name}","${appStr}","${(gradeInfoMap[s.school_grade]||gradeInfoMap.H1).label}","${s.gender}","${resOk}","${spName}",${days},${(s.logs||[]).length}\n`;
+        const parsed = parseClassAndStudentNum(s);
+        csv += `"${s.login_id}","${(gradeInfoMap[s.school_grade]||gradeInfoMap.H1).label}","${parsed.classNo}","${parsed.stuNo}","${s.real_name}","${appStr}","${s.gender}","${spName}",${days},${(s.logs||[]).length}\n`;
       });
     }
     const a = document.createElement('a');
