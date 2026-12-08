@@ -287,7 +287,7 @@
       <div class="sub-tabs">
         <button class="sub-tab-btn active" id="h-subtab-rx" onclick="switchHealthSubTab('rx')">🪄 맞춤 추천 & 학생 주도 4단계 처방</button>
         <button class="sub-tab-btn" id="h-subtab-wlog" onclick="switchHealthSubTab('wlog')">🗓️ 일자별 누적 운동일지 (자기·동료평가)</button>
-        <button class="sub-tab-btn" id="h-subtab-growth" onclick="switchHealthSubTab('growth')">📈 재측정 성장 그래프 & 등급 변화</button>
+        <button class="sub-tab-btn" id="h-subtab-growth" onclick="switchHealthSubTab('growth')">📈 주기별 재측정 (사전 · 중간 · 사후) & 등급 변화</button>
       </div>
 
       <!-- 건강체력 SUB 1: 처방전 -->
@@ -398,6 +398,11 @@
             <span id="h-chart-goal" style="font-size:12px; color:#34d399;"></span>
           </div>
           <div id="h-svg-chart" style="width:100%; overflow-x:auto; margin-bottom:14px;"></div>
+          <div style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.3); border-radius:8px; padding:10px 12px; font-size:12px; color:#bfdbfe; margin-bottom:12px; line-height:1.55;">
+            📅 <strong>한 학기 수업 운영 안내 (처방 유지 vs 주기별 재측정):</strong><br>
+            • 생리학적 체력 적응(근신경·심폐 향상)에는 최소 <strong>3~4주(6~8차시)</strong>가 소요되므로, 매 차시 측정 기록을 바꾸어 처방을 갈아엎기보다 <strong>초기 진단 처방을 4~6주간 일관되게 수행</strong>하며 <strong>[운동일지]</strong>에 훈련 강도를 누적하는 것이 과학적입니다.<br>
+            • 재측정은 학기 중 <strong>총 2~3회(사전 진단 · 중간 점검 · 기말 사후 평가)</strong> 실시하고, 등급 변화가 확인된 중간 점검 시점에만 처방 강도(심박수 구간·세트·반복 수)를 상향 조정하세요.
+          </div>
           <form onsubmit="addHealthRecord(event)" style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
             <div style="flex:1; min-width:130px;"><label>재측정 날짜</label><input type="date" id="h-rec-date" required></div>
             <div style="flex:1; min-width:130px;"><label>새 측정 기록 (<span id="h-rec-unit">회</span>)</label><input type="number" step="0.1" id="h-rec-val" required></div>
@@ -449,7 +454,7 @@
 
       <div class="sub-tabs">
         <button class="sub-tab-btn active" id="s-subtab-rx" onclick="switchSkillSubTab('rx')">🪄 경기 체력 4단계 맞춤 처방 설계</button>
-        <button class="sub-tab-btn" id="s-subtab-test" onclick="switchSkillSubTab('test')">📏 표준 필드 테스트 (사전·사후 비교)</button>
+        <button class="sub-tab-btn" id="s-subtab-test" onclick="switchSkillSubTab('test')">📏 주기별 필드 테스트 (사전 · 중간 · 사후 비교)</button>
         <button class="sub-tab-btn" id="s-subtab-wlog" onclick="switchSkillSubTab('wlog')">🗓️ 일자별 누적 운동일지 (자기·동료평가)</button>
       </div>
 
@@ -848,13 +853,13 @@
         <div class="form-group"><label>실명 * (교사 승인 확인용)</label><input type="text" id="h-stu-name" placeholder="예: 김민수" required></div>
         <div class="form-group">
           <label>성별 *</label>
-          <select id="h-stu-gender" onchange="autoCalcBodyComp('h')"><option value="M">남학생</option><option value="F">여학생</option></select>
+          <select id="h-stu-gender" onchange="autoCalcBodyComp('h'); updateLivePapsPreview();"><option value="M">남학생</option><option value="F">여학생</option></select>
         </div>
         <div class="form-group">
           <label>키 (cm) * · 몸무게 (kg) *</label>
           <div style="display:flex; gap:6px;">
-            <input type="number" step="0.1" id="h-stu-height" placeholder="키(cm)" oninput="autoCalcBodyComp('h')" required>
-            <input type="number" step="0.1" id="h-stu-weight" placeholder="몸무게(kg)" oninput="autoCalcBodyComp('h')" required>
+            <input type="number" step="0.1" id="h-stu-height" placeholder="키(cm)" oninput="autoCalcBodyComp('h'); updateLivePapsPreview();" required>
+            <input type="number" step="0.1" id="h-stu-weight" placeholder="몸무게(kg)" oninput="autoCalcBodyComp('h'); updateLivePapsPreview();" required>
           </div>
         </div>
         <div class="form-group">
@@ -877,7 +882,7 @@
                 <option value="step">스텝검사 (PEI · 점)</option>
               </select>
             </div>
-            <div><label id="h-lbl-cardio">기록 (회)</label><input type="number" step="0.1" id="h-val-cardio" required></div>
+            <div><label id="h-lbl-cardio">기록 (회)</label><input type="number" step="0.1" id="h-val-cardio" oninput="updateLivePapsPreview()" required></div>
 
             <div>
               <label>2. 유연성 측정 종목</label>
@@ -886,7 +891,7 @@
                 <option value="comp_flex">종합유연성검사 (점)</option>
               </select>
             </div>
-            <div><label id="h-lbl-flex">기록 (cm)</label><input type="number" step="0.1" id="h-val-flex" required></div>
+            <div><label id="h-lbl-flex">기록 (cm)</label><input type="number" step="0.1" id="h-val-flex" oninput="updateLivePapsPreview()" required></div>
 
             <div>
               <label>3. 근력·근지구력 측정 종목</label>
@@ -896,7 +901,7 @@
                 <option value="grip">악력 (kg)</option>
               </select>
             </div>
-            <div><label id="h-lbl-strength">기록 (회)</label><input type="number" step="0.1" id="h-val-strength" required></div>
+            <div><label id="h-lbl-strength">기록 (회)</label><input type="number" step="0.1" id="h-val-strength" oninput="updateLivePapsPreview()" required></div>
 
             <div>
               <label>4. 순발력 측정 종목 (운동체력 자동 연계)</label>
@@ -905,15 +910,18 @@
                 <option value="run50">50m 달리기 (초)</option>
               </select>
             </div>
-            <div><label id="h-lbl-power">기록 (cm)</label><input type="number" step="0.1" id="h-val-power" required></div>
+            <div><label id="h-lbl-power">기록 (cm)</label><input type="number" step="0.1" id="h-val-power" oninput="updateLivePapsPreview()" required></div>
           </div>
 
-          <div style="background:rgba(11,15,25,0.65); padding:9px 11px; border-radius:8px; border:1px solid var(--card-border);">
+          <div style="background:rgba(11,15,25,0.65); padding:9px 11px; border-radius:8px; border:1px solid var(--card-border); margin-bottom:8px;">
             <div style="font-size:12px; font-weight:700; color:#93c5fd; margin-bottom:6px;">5. 신체구성 자동 산출 (키·몸무게 입력 시 자동 계산 · 인바디 측정 시 수정 가능)</div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
               <div><label>체질량지수 BMI (kg/m² · 자동)</label><input type="number" step="0.1" id="h-val-bmi" readonly></div>
               <div><label>체지방률 %BF (% · <span id="h-bf-tag">BMI 기반 추정치</span>)</label><input type="number" step="0.1" id="h-val-bf" oninput="document.getElementById('h-bf-tag').textContent='직접 입력(인바디)'"></div>
             </div>
+          </div>
+          <div id="h-live-grade-preview" style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.35); border-radius:8px; padding:9px 11px; font-size:12px; color:#6ee7b7;">
+            💡 학년·성별과 기록을 입력하면 PAPS 5대 영역 실시간 판정 등급이 여기에 표시됩니다.
           </div>
         </div>
 
@@ -1163,76 +1171,56 @@
     }
   };
 
+  // 교육부 PAPS평가기준.xls(초5~고3 남·여) 공식 등급 기준표 100% 반영
+  const OFFICIAL_PAPS_CUTOFFS = {"run50": {"M": {"E5": [8.5, 9.4, 10.2, 13.2], "E6": [8.1, 9.1, 10.0, 12.5], "M1": [7.5, 8.4, 9.3, 11.5], "M2": [7.3, 8.2, 9.0, 11.5], "M3": [7.0, 7.8, 8.5, 11.0], "H1": [7.0, 7.6, 8.1, 10.0], "H2": [6.7, 7.5, 7.9, 9.5], "H3": [6.7, 7.5, 7.9, 8.7]}, "F": {"E5": [8.9, 9.9, 10.7, 13.0], "E6": [8.9, 9.8, 10.7, 12.9], "M1": [8.8, 9.8, 10.5, 12.2], "M2": [8.8, 9.8, 10.5, 12.2], "M3": [8.8, 9.8, 10.5, 12.2], "H1": [8.8, 9.8, 10.5, 12.2], "H2": [8.8, 9.5, 10.5, 12.2], "H3": [8.8, 9.5, 10.5, 12.2]}}, "step": {"M": {"E5": [76.0, 62.0, 52.0, 47.0], "E6": [76.0, 62.0, 52.0, 47.0], "M1": [76.0, 62.0, 52.0, 47.0], "M2": [76.0, 62.0, 52.0, 47.0], "M3": [76.0, 62.0, 52.0, 47.0], "H1": [76.0, 62.0, 52.0, 47.0], "H2": [76.0, 62.0, 52.0, 47.0], "H3": [76.0, 62.0, 52.0, 47.0]}, "F": {"E5": [76.0, 62.0, 52.0, 47.0], "E6": [76.0, 62.0, 52.0, 47.0], "M1": [76.0, 62.0, 52.0, 47.0], "M2": [76.0, 62.0, 52.0, 47.0], "M3": [76.0, 62.0, 52.0, 47.0], "H1": [76.0, 62.0, 52.0, 47.0], "H2": [76.0, 62.0, 52.0, 47.0], "H3": [76.0, 62.0, 52.0, 47.0]}}, "grip": {"M": {"E5": [31.0, 23.0, 17.0, 12.5], "E6": [35.0, 26.5, 19.0, 15.0], "M1": [42.0, 30.0, 22.5, 16.5], "M2": [44.5, 37.0, 28.5, 22.0], "M3": [48.5, 40.5, 33.0, 25.0], "H1": [61.0, 42.5, 35.5, 29.0], "H2": [61.0, 46.0, 39.0, 31.0], "H3": [63.5, 46.0, 39.0, 31.0]}, "F": {"E5": [29.0, 19.0, 15.5, 12.0], "E6": [33.0, 22.0, 19.0, 14.0], "M1": [36.0, 23.0, 19.0, 14.0], "M2": [36.0, 25.5, 19.5, 14.0], "M3": [36.0, 27.5, 19.5, 16.0], "H1": [36.0, 29.0, 23.0, 16.5], "H2": [37.5, 29.5, 25.0, 18.0], "H3": [37.5, 29.5, 25.0, 18.0]}}, "sit_reach": {"M": {"E5": [8.0, 5.0, 1.0, -4.0], "E6": [8.0, 5.0, 1.0, -4.0], "M1": [10.0, 6.0, 2.0, -4.0], "M2": [10.0, 7.0, 2.0, -4.0], "M3": [10.0, 7.0, 2.6, -3.0], "H1": [13.0, 9.0, 4.0, -2.0], "H2": [16.0, 11.0, 5.0, 0.1], "H3": [16.0, 11.0, 6.0, 0.1]}, "F": {"E5": [10.0, 7.0, 5.0, 1.0], "E6": [14.0, 10.0, 5.0, 2.0], "M1": [15.0, 11.0, 8.0, 2.0], "M2": [15.0, 11.0, 8.0, 2.0], "M3": [16.0, 11.0, 8.0, 2.0], "H1": [16.0, 11.0, 8.0, 2.0], "H2": [17.0, 12.0, 9.0, 5.0], "H3": [17.0, 12.0, 9.0, 5.0]}}, "run_walk": {"M": {"E5": [281.0, 324.0, 409.0, 479.0], "E6": [250.0, 314.0, 379.0, 449.0], "M1": [425.0, 502.0, 599.0, 699.0], "M2": [416.0, 487.0, 583.0, 679.0], "M3": [407.0, 472.0, 567.0, 659.0], "H1": [398.0, 457.0, 551.0, 639.0], "H2": [389.0, 442.0, 535.0, 619.0], "H3": [380.0, 427.0, 519.0, 599.0]}, "F": {"E5": [299.0, 359.0, 441.0, 501.0], "E6": [299.0, 353.0, 429.0, 479.0], "M1": [379.0, 442.0, 517.0, 608.0], "M2": [379.0, 442.0, 517.0, 608.0], "M3": [379.0, 442.0, 517.0, 608.0], "H1": [379.0, 442.0, 517.0, 608.0], "H2": [379.0, 442.0, 517.0, 608.0], "H3": [379.0, 442.0, 517.0, 608.0]}}, "shuttle": {"M": {"E5": [100.0, 73.0, 50.0, 29.0], "E6": [104.0, 78.0, 54.0, 32.0], "M1": [64.0, 50.0, 36.0, 20.0], "M2": [66.0, 52.0, 38.0, 22.0], "M3": [68.0, 54.0, 40.0, 24.0], "H1": [70.0, 56.0, 42.0, 26.0], "H2": [72.0, 58.0, 44.0, 28.0], "H3": [74.0, 60.0, 46.0, 30.0]}, "F": {"E5": [85.0, 63.0, 45.0, 23.0], "E6": [93.0, 69.0, 50.0, 25.0], "M1": [35.0, 25.0, 19.0, 14.0], "M2": [40.0, 29.0, 21.0, 15.0], "M3": [45.0, 33.0, 23.0, 16.0], "H1": [50.0, 37.0, 25.0, 17.0], "H2": [55.0, 41.0, 27.0, 18.0], "H3": [55.0, 41.0, 27.0, 18.0]}}, "curlup": {"M": {"E5": [80.0, 40.0, 22.0, 10.0], "E6": [80.0, 40.0, 22.0, 10.0], "M1": [90.0, 55.0, 33.0, 14.0], "M2": [90.0, 55.0, 33.0, 14.0], "M3": [90.0, 55.0, 33.0, 14.0], "H1": [90.0, 60.0, 35.0, 15.0], "H2": [90.0, 60.0, 35.0, 17.0], "H3": [90.0, 60.0, 35.0, 17.0]}, "F": {"E5": [60.0, 36.0, 23.0, 7.0], "E6": [60.0, 43.0, 23.0, 7.0], "M1": [58.0, 43.0, 22.0, 7.0], "M2": [58.0, 39.0, 19.0, 7.0], "M3": [52.0, 34.0, 17.0, 6.0], "H1": [40.0, 30.0, 13.0, 4.0], "H2": [40.0, 30.0, 13.0, 4.0], "H3": [40.0, 30.0, 13.0, 4.0]}}, "longjump": {"M": {"E5": [180.1, 159.1, 141.1, 111.1], "E6": [200.1, 167.1, 148.1, 122.1], "M1": [211.1, 177.1, 159.1, 131.1], "M2": [218.1, 187.1, 169.1, 136.1], "M3": [238.1, 201.1, 180.1, 145.1], "H1": [255.1, 216.1, 195.1, 160.1], "H2": [258.1, 228.1, 212.1, 177.1], "H3": [264.1, 243.1, 221.1, 185.1]}, "F": {"E5": [170.1, 139.1, 123.1, 100.1], "E6": [175.1, 144.1, 127.1, 100.1], "M1": [175.1, 144.1, 127.1, 100.1], "M2": [183.1, 145.1, 127.1, 100.1], "M3": [183.1, 145.1, 127.1, 100.1], "H1": [186.1, 159.1, 139.1, 100.1], "H2": [186.1, 159.1, 139.1, 100.1], "H3": [186.1, 159.1, 139.1, 100.1]}}, "comp_flex": {"M": {"E5": [8.0, 7.0, 6.0, 5.0], "E6": [8.0, 7.0, 6.0, 5.0], "M1": [8.0, 7.0, 6.0, 5.0], "M2": [8.0, 7.0, 6.0, 5.0], "M3": [8.0, 7.0, 6.0, 5.0], "H1": [8.0, 7.0, 6.0, 5.0], "H2": [8.0, 7.0, 6.0, 5.0], "H3": [8.0, 7.0, 6.0, 5.0]}, "F": {"E5": [8.0, 7.0, 6.0, 5.0], "E6": [8.0, 7.0, 6.0, 5.0], "M1": [8.0, 7.0, 6.0, 5.0], "M2": [8.0, 7.0, 6.0, 5.0], "M3": [8.0, 7.0, 6.0, 5.0], "H1": [8.0, 7.0, 6.0, 5.0], "H2": [8.0, 7.0, 6.0, 5.0], "H3": [8.0, 7.0, 6.0, 5.0]}}, "pushup": {"M": {"M1": [34.0, 25.0, 12.0, 4.0], "M2": [34.0, 25.0, 12.0, 4.0], "M3": [34.0, 25.0, 14.0, 4.0], "H1": [46.0, 30.0, 16.0, 7.0], "H2": [50.0, 42.0, 25.0, 11.0], "H3": [56.0, 46.0, 30.0, 17.0], "E5": [24.0, 17.0, 9.0, 3.0], "E6": [29.0, 21.0, 10.0, 3.0]}, "F": {"M1": [45.0, 24.0, 14.0, 6.0], "M2": [40.0, 24.0, 14.0, 6.0], "M3": [40.0, 24.0, 14.0, 6.0], "H1": [40.0, 24.0, 14.0, 6.0], "H2": [40.0, 30.0, 18.0, 9.0], "H3": [40.0, 30.0, 18.0, 9.0], "E5": [16.0, 11.0, 6.0, 2.0], "E6": [19.0, 13.0, 7.0, 2.0]}}};
+  const OFFICIAL_PAPS_BMI = {"M": {"E5": {"under": 14.6, "normMax": 21.6, "overMax": 24.4, "obeseMax": 29.9}, "E6": {"under": 14.9, "normMax": 22.5, "overMax": 24.9, "obeseMax": 29.9}, "M1": {"under": 15.4, "normMax": 23.2, "overMax": 24.9, "obeseMax": 29.9}, "M2": {"under": 15.8, "normMax": 23.8, "overMax": 24.9, "obeseMax": 29.9}, "M3": {"under": 16.3, "normMax": 24.3, "overMax": 24.9, "obeseMax": 29.9}, "H1": {"under": 16.8, "normMax": 24.6, "overMax": 24.9, "obeseMax": 29.9}, "H2": {"under": 17.3, "normMax": 24.9, "overMax": 24.9, "obeseMax": 29.9}, "H3": {"under": 17.8, "normMax": 24.9, "overMax": 24.9, "obeseMax": 29.9}}, "F": {"E5": {"under": 14.3, "normMax": 20.6, "overMax": 23.0, "obeseMax": 29.9}, "E6": {"under": 14.7, "normMax": 21.4, "overMax": 23.9, "obeseMax": 29.9}, "M1": {"under": 15.2, "normMax": 22.1, "overMax": 24.7, "obeseMax": 29.9}, "M2": {"under": 15.7, "normMax": 22.7, "overMax": 24.9, "obeseMax": 29.9}, "M3": {"under": 16.3, "normMax": 23.2, "overMax": 24.9, "obeseMax": 29.9}, "H1": {"under": 16.8, "normMax": 23.6, "overMax": 24.9, "obeseMax": 29.9}, "H2": {"under": 17.3, "normMax": 23.8, "overMax": 24.9, "obeseMax": 29.9}, "H3": {"under": 17.7, "normMax": 23.9, "overMax": 24.9, "obeseMax": 29.9}}};
+
   function getPapsCutoffs(gradeCode, gender, domain, evKey) {
-    const gIdx = ['E5','E6','M1','M2','M3','H1','H2','H3'].indexOf(gradeCode);
-    const ratio = (gIdx >= 0 ? gIdx : 5) / 7;
-    const isM = gender === 'M';
-    if (evKey === 'shuttle') {
-      const lo = isM ? [52, 39, 27, 17] : [36, 26, 18, 11];
-      const hi = isM ? [74, 58, 42, 27] : [48, 36, 25, 16];
-      return lo.map((v, i) => Math.round(v + (hi[i] - v) * ratio));
-    }
-    if (evKey === 'run_walk') {
-      if (gradeCode === 'E5' || gradeCode === 'E6') return isM ? [245, 275, 315, 360] : [270, 305, 345, 395];
-      return isM ? [375, 425, 485, 555] : [330, 375, 430, 495];
-    }
-    if (evKey === 'step') return [72, 63, 55, 48];
-    if (evKey === 'sit_reach') {
-      const base = isM ? [14, 9, 4, -2] : [19, 14, 8, 2];
-      return base.map(v => Math.round(v + ratio * 3));
-    }
-    if (evKey === 'comp_flex') return [8, 6, 4, 2];
-    if (evKey === 'pushup') {
-      const lo = isM ? [22, 15, 9, 4] : [14, 9, 5, 2];
-      const hi = isM ? [38, 27, 17, 9] : [22, 15, 9, 4];
-      return lo.map((v, i) => Math.round(v + (hi[i] - v) * ratio));
-    }
-    if (evKey === 'curlup') {
-      const lo = isM ? [32, 22, 13, 6] : [24, 16, 9, 4];
-      const hi = isM ? [54, 40, 26, 15] : [40, 28, 17, 9];
-      return lo.map((v, i) => Math.round(v + (hi[i] - v) * ratio));
-    }
-    if (evKey === 'grip') {
-      const lo = isM ? [24, 19, 15, 11] : [19, 15, 12, 9];
-      const hi = isM ? [44, 37, 30, 23] : [28, 23, 18, 14];
-      return lo.map((v, i) => Math.round((v + (hi[i] - v) * ratio) * 10) / 10);
-    }
-    if (evKey === 'longjump') {
-      const lo = isM ? [175, 158, 140, 122] : [152, 136, 120, 104];
-      const hi = isM ? [242, 222, 198, 172] : [182, 164, 144, 124];
-      return lo.map((v, i) => Math.round(v + (hi[i] - v) * ratio));
-    }
-    if (evKey === 'run50') {
-      const lo = isM ? [8.4, 9.0, 9.7, 10.5] : [9.2, 9.9, 10.7, 11.6];
-      const hi = isM ? [6.9, 7.4, 8.0, 8.8] : [8.3, 8.9, 9.6, 10.5];
-      return lo.map((v, i) => Math.round((v + (hi[i] - v) * ratio) * 10) / 10);
-    }
-    return [70, 55, 40, 25];
+    const g = (gender === 'F') ? 'F' : 'M';
+    const gr = OFFICIAL_PAPS_CUTOFFS[evKey]?.[g]?.[gradeCode] ? gradeCode : 'H1';
+    return OFFICIAL_PAPS_CUTOFFS[evKey]?.[g]?.[gr] || [70, 55, 40, 25];
   }
 
   function calcHealthGrade(gradeCode, gender, domain, evKey, rawVal) {
     const v = parseFloat(rawVal);
+    const g = (gender === 'F') ? 'F' : 'M';
+    const gr = OFFICIAL_PAPS_BMI[g]?.[gradeCode] ? gradeCode : 'H1';
+
     if (domain === 'bmi') {
-      if (v >= 18.5 && v <= 22.9) return { grade: 1, nextGoal: 21.0, goalLabel: "정상(1등급) 최적 체성분 유지" };
-      if ((v >= 17.5 && v < 18.5) || (v > 22.9 && v <= 24.9)) return { grade: 2, nextGoal: 22.0, goalLabel: "정상 구간 진입 목표 (22.0)" };
-      if ((v >= 16.0 && v < 17.5) || (v >= 25.0 && v <= 29.9)) return { grade: 3, nextGoal: 24.5, goalLabel: "과체중 이하 진입 목표 (24.5)" };
-      return { grade: 4, nextGoal: 28.0, goalLabel: "단계적 체중·체지방 관리 목표" };
+      const b = OFFICIAL_PAPS_BMI[g][gr];
+      const midNorm = Math.round(((b.under + b.normMax) / 2) * 10) / 10;
+      if (v >= b.under && v <= b.normMax) {
+        return { grade: 1, statusText: "정상", nextGoal: midNorm, goalLabel: `정상(1등급 · ${b.under}~${b.normMax}) 최적 유지` };
+      }
+      if (v < b.under) {
+        return { grade: 2, statusText: "마름(저체중)", nextGoal: b.under, goalLabel: `정상 하한(${b.under}) 도달 목표` };
+      }
+      if (v <= b.overMax) {
+        return { grade: 2, statusText: "과체중", nextGoal: b.normMax, goalLabel: `정상(1등급 · ${b.normMax} 이하) 진입 목표` };
+      }
+      if (v <= b.obeseMax) {
+        return { grade: 3, statusText: "경도비만", nextGoal: b.overMax, goalLabel: `과체중 이하(${b.overMax}) 1차 목표` };
+      }
+      return { grade: 4, statusText: "고도비만", nextGoal: b.obeseMax, goalLabel: `경도비만 이하(${b.obeseMax}) 단계적 목표` };
     }
-    const cuts = getPapsCutoffs(gradeCode, gender, domain, evKey);
+
+    const cuts = getPapsCutoffs(gradeCode, g, domain, evKey);
     const meta = papsEventMeta[domain].events[evKey];
     if (meta.dir === 'max') {
-      const step = domain === 'power' ? 8 : 4;
-      if (v >= cuts[0]) return { grade: 1, nextGoal: Math.round((v + step)*10)/10, goalLabel: `1등급 PR 경신 (${Math.round((v+step)*10)/10}${meta.unit})` };
-      if (v >= cuts[1]) return { grade: 2, nextGoal: cuts[0], goalLabel: `1등급 목표 (${cuts[0]}${meta.unit})` };
-      if (v >= cuts[2]) return { grade: 3, nextGoal: cuts[1], goalLabel: `2등급 목표 (${cuts[1]}${meta.unit})` };
-      if (v >= cuts[3]) return { grade: 4, nextGoal: cuts[2], goalLabel: `3등급 목표 (${cuts[2]}${meta.unit})` };
-      return { grade: 5, nextGoal: cuts[3], goalLabel: `4등급 목표 (${cuts[3]}${meta.unit})` };
+      const step = domain === 'power' ? 5 : (evKey === 'grip' ? 1.5 : (evKey === 'sit_reach' ? 1.5 : 3));
+      const prGoal = evKey === 'comp_flex' ? 8 : Math.round((v + step) * 10) / 10;
+      if (v >= cuts[0]) return { grade: 1, nextGoal: prGoal, goalLabel: evKey === 'comp_flex' ? `1등급 만점(8점) 유지` : `1등급 PR 경신 (${prGoal}${meta.unit})` };
+      if (v >= cuts[1]) return { grade: 2, nextGoal: cuts[0], goalLabel: `1등급 목표 (${cuts[0]}${meta.unit} 이상)` };
+      if (v >= cuts[2]) return { grade: 3, nextGoal: cuts[1], goalLabel: `2등급 목표 (${cuts[1]}${meta.unit} 이상)` };
+      if (v >= cuts[3]) return { grade: 4, nextGoal: cuts[2], goalLabel: `3등급 목표 (${cuts[2]}${meta.unit} 이상)` };
+      return { grade: 5, nextGoal: cuts[3], goalLabel: `4등급 목표 (${cuts[3]}${meta.unit} 이상)` };
     } else {
-      if (v <= cuts[0]) return { grade: 1, nextGoal: Math.round((v - 0.2)*10)/10, goalLabel: `1등급 PR 경신 (${Math.round((v-0.2)*10)/10}초)` };
-      if (v <= cuts[1]) return { grade: 2, nextGoal: cuts[0], goalLabel: `1등급 목표 (${cuts[0]}초)` };
-      if (v <= cuts[2]) return { grade: 3, nextGoal: cuts[1], goalLabel: `2등급 목표 (${cuts[1]}초)` };
-      if (v <= cuts[3]) return { grade: 4, nextGoal: cuts[2], goalLabel: `3등급 목표 (${cuts[2]}초)` };
-      return { grade: 5, nextGoal: cuts[3], goalLabel: `4등급 목표 (${cuts[3]}초)` };
+      const prGoal = Math.round((v - (evKey === 'run_walk' ? 5 : 0.2)) * 10) / 10;
+      if (v <= cuts[0]) return { grade: 1, nextGoal: prGoal, goalLabel: `1등급 PR 경신 (${prGoal}초)` };
+      if (v <= cuts[1]) return { grade: 2, nextGoal: cuts[0], goalLabel: `1등급 목표 (${cuts[0]}초 이하)` };
+      if (v <= cuts[2]) return { grade: 3, nextGoal: cuts[1], goalLabel: `2등급 목표 (${cuts[1]}초 이하)` };
+      if (v <= cuts[3]) return { grade: 4, nextGoal: cuts[2], goalLabel: `3등급 목표 (${cuts[2]}초 이하)` };
+      return { grade: 5, nextGoal: cuts[3], goalLabel: `4등급 목표 (${cuts[3]}초 이하)` };
     }
   }
 
@@ -1315,6 +1303,33 @@
     document.getElementById('h-lbl-strength').textContent = `기록 (${papsEventMeta.strength.events[sEv].unit})`;
     document.getElementById('h-lbl-power').textContent = `기록 (${papsEventMeta.power.events[pEv].unit})`;
     autoCalcBodyComp('h');
+    updateLivePapsPreview();
+  }
+
+  function updateLivePapsPreview() {
+    const box = document.getElementById('h-live-grade-preview');
+    if (!box) return;
+    const gCode = document.getElementById('h-stu-grade').value;
+    const gender = document.getElementById('h-stu-gender').value;
+    const gLbl = (gradeInfoMap[gCode] || gradeInfoMap.H1).label;
+    const gTxt = gender === 'M' ? '남학생' : '여학생';
+
+    const items = [
+      { d: 'cardio', label: '심폐', ev: document.getElementById('h-ev-cardio').value, val: document.getElementById('h-val-cardio').value },
+      { d: 'flex', label: '유연성', ev: document.getElementById('h-ev-flex').value, val: document.getElementById('h-val-flex').value },
+      { d: 'strength', label: '근력·근지구력', ev: document.getElementById('h-ev-strength').value, val: document.getElementById('h-val-strength').value },
+      { d: 'power', label: '순발력', ev: document.getElementById('h-ev-power').value, val: document.getElementById('h-val-power').value },
+      { d: 'bmi', label: '신체구성', ev: 'bmi', val: document.getElementById('h-val-bmi').value }
+    ];
+
+    const badges = items.map(it => {
+      if (it.val === '' || isNaN(parseFloat(it.val))) return `${it.label}: <strong>미입력</strong>`;
+      const res = calcHealthGrade(gCode, gender, it.d, it.ev, it.val);
+      const extra = it.d === 'bmi' ? `(${res.statusText})` : '';
+      return `${it.label}: <strong>${res.grade}등급${extra}</strong>`;
+    });
+
+    box.innerHTML = `📊 <strong>[${gLbl} ${gTxt} PAPS 실시간 등급 판정]</strong><br>${badges.join(' &nbsp;|&nbsp; ')}`;
   }
 
   const L_H = 'sut_health_v2', L_S = 'sut_skill_v2', L_ADM = 'sut_adm_v2', L_JOIN = 'sut_join_v2';
@@ -1744,6 +1759,17 @@
       <button class="btn btn-ghost" onclick="openHealthEditModal()">✏️ 측정 종목·기록 수정</button>
       <button class="btn btn-amber" onclick="openResetStudentPin('health','${stu.id}','${stu.login_id}')">🔑 비번 변경</button>
     `;
+    let weakestDomain = 'cardio';
+    let worstGrade = 0;
+    Object.keys(papsEventMeta).forEach(d => {
+      const item = stu.paps_data[d];
+      const res = calcHealthGrade(stu.school_grade, stu.gender, d, item.event, item.value);
+      if (res.grade > worstGrade) {
+        worstGrade = res.grade;
+        weakestDomain = d;
+      }
+    });
+    activeHealthDomain = weakestDomain;
     renderHealthScorecard();
     selectHealthDomain(activeHealthDomain, false);
   }
@@ -1757,9 +1783,10 @@
       const evMeta = papsEventMeta[d].events[item.event];
       const res = calcHealthGrade(stu.school_grade, stu.gender, d, item.event, item.value);
       const col = cols[res.grade];
-      const extra = d === 'bmi' ? ` (체지방 ${item.bf}%)` : '';
+      const extra = d === 'bmi' ? ` · ${res.statusText} (체지방 ${item.bf}%)` : '';
+      const gradeBadgeTxt = d === 'bmi' ? `${res.grade}등급 (${res.statusText})` : `${res.grade}등급`;
       return `<div class="sc-item ${d === activeHealthDomain ? 'active-sc' : ''} ${res.grade >= 4 ? 'priority-sc' : (res.grade === 1 ? 'elite-sc' : '')}" onclick="selectHealthDomain('${d}',true)">
-        <div class="sc-top"><span>${papsEventMeta[d].name}</span><span style="color:${col};">${res.grade}등급</span></div>
+        <div class="sc-top"><span>${papsEventMeta[d].name}</span><span style="color:${col};">${gradeBadgeTxt}</span></div>
         <div class="sc-vals">${evMeta.name}: <strong>${item.value}${evMeta.unit}</strong>${extra}<br><span style="font-size:11px; color:var(--text-muted);">${res.goalLabel}</span></div>
         <div class="sc-bar-bg"><div class="sc-bar-fill" style="width:${pcts[res.grade]}%; background:${col};"></div></div></div>`;
     }).join('');
@@ -2069,7 +2096,8 @@
     stu.records.push({ date, domain: d, event: stu.paps_data[d].event, value: val });
     await persistHealthUpdate({ paps_data: stu.paps_data, records: stu.records });
     document.getElementById('h-rec-val').value = '';
-    renderHealthScorecard(); renderHealthGrowthPanel(); buildHealthDesigner();
+    renderHealthScorecard(); renderHealthGrowthPanel();
+    alert('✅ 주기별 재측정 기록과 등급 변화가 반영되었습니다.\n(기존 훈련 처방은 유지되며, 중간·기말 평가 후 강도 상향이 필요할 때만 처방 탭에서 조정하세요.)');
   }
   async function deleteHealthRecord(idx) {
     currentHealthStu.records.splice(idx, 1);
@@ -2533,7 +2561,7 @@
     await persistSkillUpdate({ skill_tests: stu.skill_tests });
     document.getElementById('s-test-val').value = '';
     renderSkillTestTable();
-    onSkillMetricChange();
+    alert('✅ 주기별 필드 테스트 기록이 저장되었습니다.\n(한 학기 처방의 일관성을 위해 기존 처방 설정은 그대로 유지됩니다.)');
   }
 
   function renderSkillTestTable() {
